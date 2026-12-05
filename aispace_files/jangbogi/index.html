@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우리 가족 장보기</title>
+  <style>
+    /* 1단계: 뼈대. 디자인은 3단계에서 다듬는다. */
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font-family: sans-serif; }
+    main { max-width: 480px; margin: 0 auto; }
+    form, li { display: flex; gap: 8px; align-items: center; }
+    input[type="text"] { flex: 1; min-width: 0; }
+    input[type="text"], button { font-size: 16px; padding: 8px 12px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 0; border-bottom: 1px solid #ddd; }
+    li label { flex: 1; display: flex; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>우리 가족 장보기</h1>
+
+    <form id="add-form">
+      <input type="text" id="name-input" maxlength="50" placeholder="살 것을 쓰세요" aria-label="살 것">
+      <button type="submit">추가</button>
+    </form>
+
+    <ul id="list">
+      <!-- 예시 항목: 2단계에서 DB 목록으로 바꾼다. -->
+      <li>
+        <label><input type="checkbox"> <span>우유</span></label>
+        <button type="button">삭제</button>
+      </li>
+      <li>
+        <label><input type="checkbox" checked> <span>계란</span></label>
+        <button type="button">삭제</button>
+      </li>
+    </ul>
+  </main>
+
+  <script>
+    // 2단계에서 목록 불러오기, 추가, 체크, 삭제를 api.php와 연결한다.
+    document.getElementById('add-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+    });
+  </script>
+</body>
+</html>
