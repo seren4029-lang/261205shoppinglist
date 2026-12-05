@@ -2,21 +2,201 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
   <title>우리 가족 장보기</title>
   <style>
-    /* 디자인은 3단계에서 다듬는다. */
+    /* 디자인 기준: 토스 design.md (흰 바탕, 토스 블루, 둥근 모서리, 해요체) */
+    :root {
+      color-scheme: light;
+      --blue-500: #3182F6;
+      --grey-900: #191F28;
+      --grey-700: #4E5968;
+      --grey-600: #6B7684;
+      --grey-500: #8B95A1;
+      --grey-400: #B0B8C1;
+      --grey-300: #D1D6DB;
+      --grey-200: #E5E8EB;
+      --grey-100: #F2F4F6;
+      --white: #FFFFFF;
+      --red-500: #F04452;
+      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 16px; font-family: sans-serif; }
-    main { max-width: 480px; margin: 0 auto; }
-    form, li { display: flex; gap: 8px; align-items: center; }
-    input[type="text"] { flex: 1; min-width: 0; }
-    input[type="text"], button { font-size: 16px; padding: 8px 12px; }
-    button { white-space: nowrap; }
-    ul { list-style: none; padding: 0; }
-    li { padding: 8px 0; border-bottom: 1px solid #ddd; }
-    li label { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; }
-    li span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--white);
+      color: var(--grey-900);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      letter-spacing: -0.005em;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 max(20px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    }
+
+    h1 {
+      margin: 0;
+      padding: 24px 0 16px;
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    /* 입력 칸과 추가 버튼: 위에 붙어 있어 목록이 길어도 바로 쓸 수 있다. */
+    form {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      gap: 8px;
+      padding: 8px 0 12px;
+      background: var(--white);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 48px;
+      padding: 0 16px;
+      border: 1.5px solid var(--grey-200);
+      border-radius: 12px;
+      background: var(--grey-100);
+      color: inherit;
+      font: inherit;
+      outline: none;
+      transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+    }
+    input[type="text"]::placeholder { color: var(--grey-500); }
+    input[type="text"]:focus { border-color: var(--blue-500); background: var(--white); }
+
+    button {
+      border: 0;
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: filter 120ms var(--ease);
+    }
+    button:active { filter: brightness(0.74); }
+    button:disabled { opacity: 0.3; cursor: default; filter: none; }
+    button:focus-visible,
+    input[type="checkbox"]:focus-visible { outline: 2px solid var(--blue-500); outline-offset: 2px; }
+
+    .primary {
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 14px;
+      background: var(--blue-500);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .secondary {
+      flex: none;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--grey-100);
+      color: var(--grey-700);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--grey-200);
+    }
+    li:last-child { border-bottom: 0; }
+
+    /* 체크 칸과 이름 전체를 누를 수 있다. */
+    li label {
+      flex: 1;
+      min-width: 0;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      cursor: pointer;
+    }
+
+    li span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-weight: 600;
+      transition: color 200ms var(--ease);
+    }
+
+    input[type="checkbox"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      border: 1.5px solid var(--grey-300);
+      border-radius: 6px;
+      background: var(--white) center / 16px no-repeat;
+      cursor: pointer;
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease), opacity 200ms var(--ease);
+    }
+    input[type="checkbox"]:checked {
+      border-color: var(--blue-500);
+      background-color: var(--blue-500);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E");
+    }
+
+    /* 산 것은 흐리게 */
+    li.done span { color: var(--grey-400); font-weight: 400; }
+    li.done input[type="checkbox"] { opacity: 0.4; }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--grey-100);
+      font-size: 15px;
+    }
+    .notice p { margin: 0; color: var(--red-500); font-weight: 600; word-break: keep-all; }
+    .notice .secondary { background: var(--white); }
+
+    .empty { padding: 64px 0; text-align: center; word-break: keep-all; }
+    .empty strong { display: block; font-size: 18px; font-weight: 600; }
+    .empty span { color: var(--grey-600); font-size: 15px; }
+
+    .loader { display: flex; justify-content: center; gap: 8px; padding: 64px 0; }
+    .loader i {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--grey-400);
+      animation: pulse 960ms var(--ease) infinite;
+    }
+    .loader i:nth-child(2) { animation-delay: 160ms; }
+    .loader i:nth-child(3) { animation-delay: 320ms; }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -25,10 +205,20 @@
 
     <form id="add-form">
       <input type="text" id="name-input" maxlength="50" placeholder="살 것을 쓰세요" aria-label="살 것" autocomplete="off">
-      <button type="submit" id="add-button">추가</button>
+      <button type="submit" id="add-button" class="primary">추가</button>
     </form>
 
-    <p id="message" role="status"></p>
+    <div id="notice" class="notice" hidden>
+      <p id="message" role="alert"></p>
+      <button type="button" id="retry" class="secondary">다시 불러오기</button>
+    </div>
+
+    <div id="loader" class="loader" role="status" aria-label="불러오는 중이에요"><i></i><i></i><i></i></div>
+
+    <div id="empty" class="empty" hidden>
+      <strong>아직 살 것이 없어요</strong>
+      <span>살 것을 쓰고 추가를 눌러요</span>
+    </div>
 
     <ul id="list"></ul>
   </main>
@@ -39,11 +229,16 @@
     const addButton = document.getElementById('add-button');
     const message = document.getElementById('message');
     const list = document.getElementById('list');
+    const notice = document.getElementById('notice');
+    const retry = document.getElementById('retry');
+    const loader = document.getElementById('loader');
+    const empty = document.getElementById('empty');
 
     // 요청은 한 번에 하나씩 순서대로 보낸다. 그래야 늦게 온 응답이 화면을 되돌리지 않는다.
     let queue = Promise.resolve();
     let waiting = 0;
     let items = [];
+    let loaded = false; // 목록을 한 번이라도 불러왔는지
 
     // body가 없으면 읽기, 있으면 추가/체크/삭제. 성공하면 true를 돌려준다.
     function request(body) {
@@ -60,12 +255,13 @@
           const data = await response.json();
           if (!data.ok) throw new Error(data.message);
           items = data.items;
-          message.textContent = '';
+          loaded = true;
+          hideError();
           ok = true;
         } catch (error) {
-          message.textContent = body
+          showError(body
             ? '저장하지 못했어요. 인터넷을 확인하고 다시 해 주세요.'
-            : '목록을 불러오지 못했어요. 새로고침해 주세요.';
+            : '목록을 불러오지 못했어요. 인터넷을 확인해 주세요.', !body);
         }
         waiting -= 1;
         if (waiting === 0) render();
@@ -76,7 +272,20 @@
     }
 
     function render() {
+      loader.hidden = true;
+      empty.hidden = !loaded || items.length > 0;
       list.replaceChildren(...items.map(createRow));
+    }
+
+    function showError(text, canRetry) {
+      notice.hidden = false;
+      message.textContent = text;
+      retry.hidden = !canRetry;
+    }
+
+    function hideError() {
+      notice.hidden = true;
+      message.textContent = '';
     }
 
     // 항목 이름은 textContent로만 넣는다. HTML로 바뀌지 않는다.
@@ -85,6 +294,7 @@
       checkbox.type = 'checkbox';
       checkbox.checked = item.done;
       checkbox.addEventListener('change', () => {
+        row.classList.toggle('done', checkbox.checked); // 누르자마자 흐려진다.
         request({ action: 'check', id: item.id, done: checkbox.checked });
       });
 
@@ -96,6 +306,8 @@
 
       const remove = document.createElement('button');
       remove.type = 'button';
+      remove.className = 'secondary';
+      remove.setAttribute('aria-label', `${item.name} 삭제`);
       remove.textContent = '삭제';
       remove.addEventListener('click', () => {
         remove.disabled = true;
@@ -103,6 +315,7 @@
       });
 
       const row = document.createElement('li');
+      row.classList.toggle('done', item.done);
       row.append(label, remove);
       return row;
     }
@@ -118,6 +331,12 @@
       addButton.disabled = false;
       // 실패하면 쓴 글자를 남겨 둔다.
       if (saved && input.value === typed) input.value = '';
+    });
+
+    retry.addEventListener('click', () => {
+      hideError();
+      if (!loaded) loader.hidden = false;
+      request();
     });
 
     // 다른 화면에 갔다가 돌아오면 다시 불러온다.
