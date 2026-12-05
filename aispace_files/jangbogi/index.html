@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>우리 가족 장보기</title>
   <style>
-    /* 1단계: 뼈대. 디자인은 3단계에서 다듬는다. */
+    /* 디자인은 3단계에서 다듬는다. */
     * { box-sizing: border-box; }
     body { margin: 0; padding: 16px; font-family: sans-serif; }
     main { max-width: 480px; margin: 0 auto; }
     form, li { display: flex; gap: 8px; align-items: center; }
     input[type="text"] { flex: 1; min-width: 0; }
     input[type="text"], button { font-size: 16px; padding: 8px 12px; }
+    button { white-space: nowrap; }
     ul { list-style: none; padding: 0; }
     li { padding: 8px 0; border-bottom: 1px solid #ddd; }
-    li label { flex: 1; display: flex; gap: 8px; align-items: center; }
+    li label { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; }
+    li span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -22,28 +24,108 @@
     <h1>우리 가족 장보기</h1>
 
     <form id="add-form">
-      <input type="text" id="name-input" maxlength="50" placeholder="살 것을 쓰세요" aria-label="살 것">
-      <button type="submit">추가</button>
+      <input type="text" id="name-input" maxlength="50" placeholder="살 것을 쓰세요" aria-label="살 것" autocomplete="off">
+      <button type="submit" id="add-button">추가</button>
     </form>
 
-    <ul id="list">
-      <!-- 예시 항목: 2단계에서 DB 목록으로 바꾼다. -->
-      <li>
-        <label><input type="checkbox"> <span>우유</span></label>
-        <button type="button">삭제</button>
-      </li>
-      <li>
-        <label><input type="checkbox" checked> <span>계란</span></label>
-        <button type="button">삭제</button>
-      </li>
-    </ul>
+    <p id="message" role="status"></p>
+
+    <ul id="list"></ul>
   </main>
 
   <script>
-    // 2단계에서 목록 불러오기, 추가, 체크, 삭제를 api.php와 연결한다.
-    document.getElementById('add-form').addEventListener('submit', (event) => {
+    const form = document.getElementById('add-form');
+    const input = document.getElementById('name-input');
+    const addButton = document.getElementById('add-button');
+    const message = document.getElementById('message');
+    const list = document.getElementById('list');
+
+    // 요청은 한 번에 하나씩 순서대로 보낸다. 그래야 늦게 온 응답이 화면을 되돌리지 않는다.
+    let queue = Promise.resolve();
+    let waiting = 0;
+    let items = [];
+
+    // body가 없으면 읽기, 있으면 추가/체크/삭제. 성공하면 true를 돌려준다.
+    function request(body) {
+      waiting += 1;
+      const result = queue.then(async () => {
+        let ok = false;
+        try {
+          const response = await fetch('api.php', body ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(10000),
+          } : { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+          const data = await response.json();
+          if (!data.ok) throw new Error(data.message);
+          items = data.items;
+          message.textContent = '';
+          ok = true;
+        } catch (error) {
+          message.textContent = body
+            ? '저장하지 못했어요. 인터넷을 확인하고 다시 해 주세요.'
+            : '목록을 불러오지 못했어요. 새로고침해 주세요.';
+        }
+        waiting -= 1;
+        if (waiting === 0) render();
+        return ok;
+      });
+      queue = result;
+      return result;
+    }
+
+    function render() {
+      list.replaceChildren(...items.map(createRow));
+    }
+
+    // 항목 이름은 textContent로만 넣는다. HTML로 바뀌지 않는다.
+    function createRow(item) {
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = item.done;
+      checkbox.addEventListener('change', () => {
+        request({ action: 'check', id: item.id, done: checkbox.checked });
+      });
+
+      const name = document.createElement('span');
+      name.textContent = item.name;
+
+      const label = document.createElement('label');
+      label.append(checkbox, name);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '삭제';
+      remove.addEventListener('click', () => {
+        remove.disabled = true;
+        request({ action: 'delete', id: item.id });
+      });
+
+      const row = document.createElement('li');
+      row.append(label, remove);
+      return row;
+    }
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      const typed = input.value;
+      const name = typed.trim();
+      if (!name || addButton.disabled) return; // 빈 칸은 저장하지 않는다.
+
+      addButton.disabled = true; // 두 번 눌러도 한 번만 저장한다.
+      const saved = await request({ action: 'add', name });
+      addButton.disabled = false;
+      // 실패하면 쓴 글자를 남겨 둔다.
+      if (saved && input.value === typed) input.value = '';
     });
+
+    // 다른 화면에 갔다가 돌아오면 다시 불러온다.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') request();
+    });
+
+    request();
   </script>
 </body>
 </html>
